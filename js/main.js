@@ -71,7 +71,7 @@
   }
 
   // form
-  const SHEET_URL = 'https://script.google.com/macros/library/d/18XMdObV8D8gquCNqH3tK6ipzh4y7MzFnLOzr-jaTmsrbRzxZC59A50_X/2';
+  const SHEET_URL = 'https://script.google.com/macros/s/AKfycbx_a8z8Lwg7sfuihZQoSC9iJ_jk477Y8lujLxg8zLGkVZabt36mjfY9tRdruPUWI9AWsw/exec';
 
   const form = document.getElementById('enquire');
   const msg = document.getElementById('formMsg');
@@ -81,44 +81,72 @@
   form.addEventListener('submit', e => {
     e.preventDefault();
     let ok = true;
-    form.querySelectorAll('.field').forEach(f => {
+
+    // validate regular fields (text, email, select)
+    form.querySelectorAll('.field:not(.field--check)').forEach(f => {
       const i = f.querySelector('input,select');
-      const bad = !i.value.trim() || (i.name === 'phone' && !/^[6-9]\d{9}$/.test(i.value));
+      let bad = false;
+      if (i.name === 'phone') {
+        bad = !/^[6-9]\d{9}$/.test(i.value);
+      } else if (i.type === 'email') {
+        bad = !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(i.value.trim());
+      } else {
+        bad = !i.value.trim();
+      }
       f.classList.toggle('is-invalid', bad);
       if (bad) ok = false;
     });
+
+    // validate consent checkbox
+    const consentField = form.querySelector('.field--check');
+    const consentBox = form.querySelector('#fConsent');
+    if (consentField && consentBox && !consentBox.checked) {
+      consentField.classList.add('is-invalid');
+      ok = false;
+    } else if (consentField) {
+      consentField.classList.remove('is-invalid');
+    }
+
     if (!ok) {
       msg.className = 'form-msg err';
-      msg.textContent = 'Please fill all fields with a valid 10-digit mobile number.';
+      msg.textContent = 'Please fill all fields correctly and accept the consent.';
       return;
     }
 
-    const name = form.querySelector('[name="name"]').value.trim();
-    const phone_ = form.querySelector('[name="phone"]').value.trim();
-    const course = form.querySelector('[name="course"]').value.trim();
-
-    // disable button while submitting
     const btn = form.querySelector('[type="submit"]');
     btn.disabled = true;
     btn.textContent = 'Sending…';
 
-    const body = new FormData();
-    body.append('name', name);
-    body.append('phone', phone_);
-    body.append('course', course);
-    body.append('type', 'Leads');
-    body.append('page_url', location.href);
+    const name_ = form.querySelector('[name="name"]').value.trim();
+    const phone_ = form.querySelector('[name="phone"]').value.trim();
+    const course_ = form.querySelector('[name="course"]').value.trim();
+    const pageUrl = window.location.href;
 
-    fetch(SHEET_URL, { method: 'POST', body })
+    const payload = new URLSearchParams();
+    payload.append('name', name_);
+    payload.append('phone', phone_);
+    payload.append('email', form.querySelector('[name="email"]').value.trim());
+    payload.append('course', course_);
+    payload.append('qualification', form.querySelector('[name="qualification"]').value.trim());
+    payload.append('city', form.querySelector('[name="city"]').value.trim());
+    payload.append('page_url', pageUrl);
+
+    console.log('Sending:', payload.toString());
+
+    fetch(SHEET_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: payload.toString()
+    })
       .catch(() => {/* silent – still redirect */ })
       .finally(() => {
         form.reset();
-        const params = new URLSearchParams({ name, phone: phone_, course });
-        window.location.href = '/thank-you?' + params.toString();
+        const email_ = form.querySelector('[name="email"]') ? '' : '';
+        const params = new URLSearchParams({ name: name_, phone: phone_, email: payload.get('email') });
+        window.location.href = 'thank-you?' + params.toString();
       });
   });
 })();
-
 
 /* ================= ABOUT SECTION — reveal + count-up ================= */
 (function () {

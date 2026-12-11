@@ -328,8 +328,8 @@
         <div class="ty__divider"></div>
         <h1 class="ty__title">Thank You<span id="tyName"></span>!<br /><span>We'll Be in Touch Soon.</span></h1>
         <p class="ty__text">
-          Your enquiry has been received. A ZICA Naraina counsellor will call you within one working day to discuss
-          <strong id="tyCourse"></strong>courses, fees and batch timings.
+          Your enquiry has been received at <strong id="tyEmail">your registered email</strong>. A ZICA Naraina
+          counsellor will call you within one working day to discuss courses, fees and batch timings.
         </p>
 
         <!-- quick-info pills -->
@@ -424,16 +424,16 @@
       (function () {
         const p = new URLSearchParams(location.search);
         const name = p.get('name') || '';
-        const course = p.get('course') || '';
+        const email = p.get('email') || '';
         const phone = p.get('phone') || '';
 
         // heading: "Thank You, Rahul!"
         const nameEl = document.getElementById('tyName');
         if (name) nameEl.textContent = ', ' + name;
 
-        // body copy: "…will call you on +91-XXXXXXXXXX within one working day to discuss the Animation course…"
-        const courseEl = document.getElementById('tyCourse');
-        if (course) courseEl.textContent = 'the ' + course + ' ';
+        // body copy: show email
+        const emailEl = document.getElementById('tyEmail');
+        if (email) emailEl.textContent = email;
 
         // swap phone pill to user's number if present
         if (phone) {
