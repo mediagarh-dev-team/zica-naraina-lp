@@ -6,32 +6,54 @@
   // header shadow on scroll
   const onScroll = () => header.classList.toggle('is-scrolled', scrollY > 10);
   onScroll();
+  const loader = document.getElementById('heroLoader');
+  let heroStarted = false;
 
-  // after entrance finishes, switch shapes / mascot to their looping float
-  addEventListener('load', () => {
+  // reveals the hero: loader fades out, then all hero animations start
+  function startHero() {
+    if (heroStarted) return;
+    heroStarted = true;
+
+    hero.classList.remove('hero--loading');   // un-pauses .reveal / shapes / mascot animations
+    if (loader) {
+      loader.classList.add('is-done');        // fade out
+      setTimeout(() => loader.remove(), 600); // then delete from the DOM
+    }
+
+    // after the entrance finishes, shapes + mascot switch to their looping float
     setTimeout(() => {
       document.querySelectorAll('.shape,.hero__boy').forEach(el => {
-        el.style.opacity = 1; el.classList.add('is-live');
+        el.style.opacity = 1;
+        el.classList.add('is-live');
       });
-    }, 1900);
-  });
+    }, 1600);
+  }
 
-  // scroll: gentle parallax + fade of hero content
-  const content = document.querySelector('.hero__content');
-  const bg = document.querySelector('.hero__bg');
-  let ticking = false;
-  addEventListener('scroll', () => {
-    onScroll();
-    if (reduce || ticking) return;
-    ticking = true;
-    requestAnimationFrame(() => {
-      const y = Math.min(scrollY, hero.offsetHeight);
-      content.style.transform = `translateY(${y * .12}px)`;
-      content.style.opacity = 1 - y / (hero.offsetHeight * 1.1);
-      bg.style.marginTop = `${y * .15}px`;
-      ticking = false;
-    });
-  }, { passive: true });
+  (function initLoader() {
+    // no loader in the HTML, or the visitor prefers reduced motion -> show the hero straight away
+    if (!loader || reduce) { startHero(); return; }
+
+    const video = loader.querySelector('video');
+
+    // Safety: always reveal hero after 6s max, no matter what
+    const safetyTimer = setTimeout(startHero, 6000);
+
+    function done() {
+      clearTimeout(safetyTimer);
+      startHero();
+    }
+
+    if (!video) { done(); return; }
+
+    // Wait for video to finish playing completely
+    video.addEventListener('ended', done, { once: true });
+    video.addEventListener('error', done, { once: true });
+
+    const p = video.play();
+    if (p && p.catch) p.catch(done); // autoplay blocked -> skip loader immediately
+  })();
+
+  addEventListener('scroll', onScroll, { passive: true });
 
   // mouse parallax on shapes (desktop only)
   if (!reduce && matchMedia('(hover:hover) and (min-width:992px)').matches) {
@@ -49,10 +71,13 @@
   }
 
   // form
+  const SHEET_URL = 'https://script.google.com/macros/library/d/18XMdObV8D8gquCNqH3tK6ipzh4y7MzFnLOzr-jaTmsrbRzxZC59A50_X/2';
+
   const form = document.getElementById('enquire');
   const msg = document.getElementById('formMsg');
   const phone = document.getElementById('fPhone');
   phone.addEventListener('input', () => phone.value = phone.value.replace(/\D/g, ''));
+
   form.addEventListener('submit', e => {
     e.preventDefault();
     let ok = true;
@@ -62,10 +87,35 @@
       f.classList.toggle('is-invalid', bad);
       if (bad) ok = false;
     });
-    msg.className = 'form-msg ' + (ok ? 'ok' : 'err');
-    msg.textContent = ok ? 'Thank you! Our counsellor will call you shortly.' : 'Please fill all fields with a valid 10-digit mobile number.';
-    // TODO: send form data to your CRM / Google Sheet / PHP handler here
-    if (ok) form.reset();
+    if (!ok) {
+      msg.className = 'form-msg err';
+      msg.textContent = 'Please fill all fields with a valid 10-digit mobile number.';
+      return;
+    }
+
+    const name = form.querySelector('[name="name"]').value.trim();
+    const phone_ = form.querySelector('[name="phone"]').value.trim();
+    const course = form.querySelector('[name="course"]').value.trim();
+
+    // disable button while submitting
+    const btn = form.querySelector('[type="submit"]');
+    btn.disabled = true;
+    btn.textContent = 'Sending…';
+
+    const body = new FormData();
+    body.append('name', name);
+    body.append('phone', phone_);
+    body.append('course', course);
+    body.append('type', 'Leads');
+    body.append('page_url', location.href);
+
+    fetch(SHEET_URL, { method: 'POST', body })
+      .catch(() => {/* silent – still redirect */ })
+      .finally(() => {
+        form.reset();
+        const params = new URLSearchParams({ name, phone: phone_, course });
+        window.location.href = '/thank-you?' + params.toString();
+      });
   });
 })();
 

@@ -124,17 +124,12 @@ img {
 
 /* ---------- header ---------- */
 .site-header {
-  position: sticky;
-  top: 0;
   z-index: 1000;
   background: var(--cream);
   transition:
     box-shadow 0.35s var(--ease),
     background 0.35s;
   animation: dropIn 0.8s var(--ease) both;
-}
-.site-header.is-scrolled {
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.18);
 }
 .site-header .navbar {
   padding: 0;
@@ -196,6 +191,12 @@ img {
   color: var(--orange);
 }
 
+/* mobile-only book button in header */
+.header__mobile-cta {
+  font-size: 13px;
+  padding: 10px 16px;
+}
+
 /* toggler */
 .navbar-toggler {
   border: 0;
@@ -225,6 +226,31 @@ img {
   transform: translateY(-7px) rotate(-45deg);
 }
 
+.hero-loader {
+  display: none;
+}
+
+/* make sure the video is a clean block in the centre */
+.hero-loader video {
+  display: block;
+}
+
+/* fade-out state (added by JS) */
+.hero-loader.is-done {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.4s ease,
+    visibility 0.4s ease;
+}
+
+/* while loading, the hero's own entrance animations wait (shapes + mascot too, not just .reveal) */
+.hero--loading .reveal,
+.hero--loading .shape,
+.hero--loading .hero__boy {
+  animation-play-state: paused;
+}
+
 /* ---------- hero ---------- */
 .hero {
   position: relative;
@@ -239,7 +265,7 @@ img {
 }
 .hero__bg {
   position: absolute;
-  inset: -4%;
+  inset: 0;
   z-index: 0;
   background: var(--dark) url('../images/bg-image-hero.webp') center/cover no-repeat;
   animation: bgDrift 24s ease-in-out infinite alternate;
@@ -337,11 +363,16 @@ img {
   margin: 0 0 18px;
   color: #fff;
 }
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 10px;
+}
 .field {
   margin-bottom: 14px;
 }
 .field label {
-  display: block;
+  display: flex;
   font: 600 11px var(--body);
   margin-bottom: 6px;
   color: #fff;
@@ -381,6 +412,69 @@ img {
 }
 .field.is-invalid :is(input, select) {
   border-color: #ff5a4e;
+}
+.field.is-invalid input[type='checkbox'] ~ .field__check-box {
+  border-color: #ff5a4e;
+}
+
+/* checkbox field */
+.field--check {
+  margin-bottom: 16px;
+}
+.field__check-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  font: 500 12px/1.4 var(--body);
+  color: rgba(255, 255, 255, 0.72);
+  flex-wrap: nowrap;
+}
+.field__check-label span:last-child {
+  flex: 1;
+}
+.field__check-label input[type='checkbox'] {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+.field__check-box {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  border-radius: 4px;
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.07);
+  transition:
+    border-color 0.25s,
+    background 0.25s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.field__check-box::after {
+  content: '';
+  display: block;
+  width: 10px;
+  height: 6px;
+  border-left: 2px solid #fff;
+  border-bottom: 2px solid #fff;
+  transform: rotate(-45deg) scale(0);
+  transition: transform 0.2s var(--ease);
+  margin-top: -2px;
+}
+.field__check-label input[type='checkbox']:checked ~ .field__check-box {
+  background: var(--orange);
+  border-color: var(--orange);
+}
+.field__check-label input[type='checkbox']:checked ~ .field__check-box::after {
+  transform: rotate(-45deg) scale(1);
+}
+.field__check-label input[type='checkbox']:focus-visible ~ .field__check-box {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
 }
 .enquiry .btn-zica {
   height: 46px;
@@ -668,7 +762,7 @@ img {
     left: 3%;
   }
   .shape--2 {
-    top: 2%;
+    top: 9%;
     right: 20%;
   }
   .shape--3 {
@@ -791,12 +885,12 @@ img {
   gap: 3px;
 }
 .about__stats strong {
-  font: 700 18px/1.2 var(--head);
+  font: 700 24px/1.2 var(--head);
   white-space: nowrap;
   transition: color 0.3s;
 }
-.about__stats li span:last-child {
-  font: 600 12px var(--body);
+.about__stats span {
+  font: 500 15px/1.2 var(--head);
   color: var(--orange);
 }
 .about__stats li:hover strong {
@@ -1294,7 +1388,7 @@ img {
   }
   .why__card--boy img {
     width: 52%;
-    max-width: 170px;
+    max-width: 140px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1580,10 +1674,8 @@ img {
 @media (max-width: 991.98px) {
   .opp {
     padding: 56px 0 72px;
-    background-size:
-      auto 70%,
-      auto,
-      auto;
+    background: linear-gradient(119deg, #e86828 0%, #f6a23c 71.43%);
+    background-size: cover;
     background-position:
       right bottom,
       0 0,
@@ -1638,8 +1730,8 @@ img {
     font-size: 11px;
   }
   .opp__boy {
-    left: -1%;
-    bottom: -3%;
+    left: 36%;
+    bottom: -14%;
     width: 27%;
   }
 }
@@ -3369,6 +3461,7 @@ img {
 }
 .footer__logo--media {
   height: clamp(42px, 3.9vw, 62px);
+  mix-blend-mode: multiply;
 }
 .footer__divider {
   width: 1px;
@@ -3605,4 +3698,134 @@ img {
   .js .footer__logos .footer__divider {
     transform: none;
   }
+}
+
+/* ================= FLOATING ACTION BUTTONS ================= */
+.fab-group {
+  position: fixed;
+  bottom: 28px;
+  right: 20px;
+  z-index: 999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.fab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  text-decoration: none;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+  transition:
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: fabIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.fab:hover {
+  transform: translateY(-4px) scale(1.08);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+}
+
+.fab--call {
+  background: var(--orange);
+  color: #fff;
+  animation-delay: 0.1s;
+}
+.fab--call:hover {
+  box-shadow: 0 12px 32px rgba(232, 104, 40, 0.45);
+}
+.fab--call svg {
+  width: 22px;
+  height: 22px;
+}
+
+.fab--whatsapp {
+  background: #25d366;
+  color: #fff;
+  animation-delay: 0.2s;
+}
+.fab--whatsapp:hover {
+  box-shadow: 0 12px 32px rgba(37, 211, 102, 0.45);
+}
+.fab--whatsapp svg {
+  width: 24px;
+  height: 24px;
+}
+
+@keyframes fabIn {
+  from {
+    opacity: 0;
+    transform: scale(0.5) translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* pulse ring on whatsapp button */
+.fab--whatsapp::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid #25d366;
+  animation: fabPulse 2.2s ease-out infinite;
+  pointer-events: none;
+}
+@keyframes fabPulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  70% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+/* keep FAB above footer ground on small screens */
+@media (max-width: 575.98px) {
+  .fab-group {
+    bottom: 20px;
+    right: 14px;
+  }
+  .fab {
+    width: 48px;
+    height: 48px;
+  }
+}
+
+/* ================= HERO LOADER ================= */
+.hero-loader {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  background: var(--dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: none;
+  transition:
+    opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.hero-loader video {
+  width: 100%;
+  height: auto;
+}
+.hero--loading .reveal {
+  animation-play-state: paused;
 }
