@@ -1,0 +1,26 @@
+<svg width="105" height="105" viewBox="0 0 105 105" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g filter="url(#filter0_f_113_4898)">
+<g clip-path="url(#clip0_113_4898)">
+<mask id="mask0_113_4898" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="21" y="21" width="63" height="63">
+<path d="M83.125 21.375H21.375V83.125H83.125V21.375Z" fill="white"/>
+</mask>
+<g mask="url(#mask0_113_4898)">
+<path d="M21.375 21.375H41.9583V41.9583H21.375V21.375ZM62.5416 41.9583H41.9583V62.5416H21.375V83.125H41.9583V62.5416H62.5416V83.125H83.125V62.5416H62.5416V41.9583ZM62.5416 41.9583H83.125V21.375H62.5416V41.9583Z" fill-rule="evenodd" clip-rule="evenodd" fill="url(#paint0_linear_113_4898)"/>
+</g>
+</g>
+</g>
+<defs>
+<filter id="filter0_f_113_4898" x="0" y="0" width="104.5" height="104.5" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="10.6875" result="effect1_foregroundBlur_113_4898"/>
+</filter>
+<linearGradient id="paint0_linear_113_4898" x1="29.8656" y1="27.2413" x2="67.3787" y2="75.2519" gradientUnits="userSpaceOnUse">
+<stop stop-color="#FFD9A0"/>
+<stop offset="1" stop-color="#FFF5F1"/>
+</linearGradient>
+<clipPath id="clip0_113_4898">
+<rect width="61.75" height="61.75" fill="white" transform="translate(21.375 21.375)"/>
+</clipPath>
+</defs>
+</svg>
