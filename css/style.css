@@ -739,7 +739,7 @@ img {
 
 @media (max-width: 575.98px) {
   .hero {
-    padding: 40px 0 0;
+    padding: 80px 0 0;
   }
   .hero__title {
     font-size: 30px;

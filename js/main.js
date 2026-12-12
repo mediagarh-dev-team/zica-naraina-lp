@@ -195,7 +195,25 @@
 
   }, { threshold: 0.18, rootMargin: '0px 0px -6% 0px' });
 
-  items.forEach((el) => io.observe(el));
+  items.forEach((el) => {
+    // footer__scene starts fully clipped so threshold:0.18 never fires —
+    // use a dedicated observer with threshold:0 for it.
+    if (el.classList.contains('footer__scene')) return;
+    io.observe(el);
+  });
+
+  // Dedicated observer for footer__scene (clip-path hides it from the default threshold)
+  const footerScene = document.querySelector('.footer__scene.rv');
+  if (footerScene) {
+    const ioFooter = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        e.target.classList.add('is-in');
+        ioFooter.unobserve(e.target);
+      });
+    }, { threshold: 0, rootMargin: '0px 0px 0px 0px' });
+    ioFooter.observe(footerScene);
+  }
 
   countEls.forEach((el) => (el.textContent = '0')); // start counters from 0
 
