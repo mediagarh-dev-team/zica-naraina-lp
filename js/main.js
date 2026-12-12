@@ -30,8 +30,8 @@
   }
 
   (function initLoader() {
-    // no loader in the HTML, or the visitor prefers reduced motion -> show the hero straight away
-    if (!loader || reduce) { startHero(); return; }
+    // no loader in the HTML, not visible (mobile), or reduced motion -> show the hero straight away
+    if (!loader || reduce || loader.offsetParent === null) { startHero(); return; }
 
     const video = loader.querySelector('video');
 
@@ -211,7 +211,7 @@
         e.target.classList.add('is-in');
         ioFooter.unobserve(e.target);
       });
-    }, { threshold: 0, rootMargin: '0px 0px 0px 0px' });
+    }, { threshold: 0, rootMargin: '100px 0px 0px 0px' });
     ioFooter.observe(footerScene);
   }
 
